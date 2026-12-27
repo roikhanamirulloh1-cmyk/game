@@ -26,15 +26,27 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Install dependencies
+      - name: Extract game ZIP
         run: |
-          mkdir -p app
+          mkdir -p extracted app/www
+          ZIP_FILE=$(find . -maxdepth 1 -iname '*.zip' -type f | head -n 1)
+          if [ -z "$ZIP_FILE" ]; then
+            echo "File ZIP game tidak ditemukan"
+            exit 1
+          fi
+          unzip -q "$ZIP_FILE" -d extracted
+          WEB_DIR=$(find extracted -type f -path '*/www/index.html' -print -quit | xargs -r dirname)
+          if [ -z "$WEB_DIR" ]; then
+            echo "Folder www/index.html tidak ditemukan"
+            exit 1
+          fi
+          cp -R "$WEB_DIR"/. app/www/
+
+      - name: Install Capacitor
+        run: |
           cd app
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
-          npm install vite
-          mkdir -p www
-          cp -r ../XIANXIA_WORLD_HP_Prototype/www/* www/
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
 
       - name: Create Android project
         run: |
